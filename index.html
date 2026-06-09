@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario AOS — Clave Connect</title>
+<style>
+:root {
+  --primary:#0b1d35; --primary-mid:#153354; --primary-lite:#1e4a7a;
+  --accent:#c4a24a; --accent-lite:#dbbe7a; --accent-pale:#fdf8ed;
+  --bg:#f0f2f6; --white:#ffffff;
+  --text:#1a2535; --text-mid:#4a5568; --text-muted:#8492a6;
+  --border:#dde2ec; --green:#2d7a4f; --green-bg:#edf7f2;
+  --radius:10px; --shadow:0 2px 12px rgba(11,29,53,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--primary);height:56px;display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:Georgia,serif;font-size:1.15rem;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.topbar-sub{font-size:.78rem;color:rgba(255,255,255,.5);margin-left:4px}
+.topbar-case{margin-left:auto;font-size:.78rem;color:rgba(255,255,255,.6)}
+
+/* ── LAYOUT ── */
+.layout{display:flex;flex:1;min-height:0}
+
+/* ── SIDEBAR ── */
+.sidebar{width:270px;min-width:270px;background:var(--white);border-right:1px solid var(--border);overflow-y:auto;padding:20px 0}
+.sidebar-group-label{font-size:.68rem;font-weight:700;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;padding:14px 20px 6px}
+.step-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;transition:background .15s;border-left:3px solid transparent}
+.step-item:hover{background:#f6f8fc}
+.step-item.active{background:var(--accent-pale);border-left-color:var(--accent)}
+.step-item.done .step-num{background:var(--green);color:#fff}
+.step-item.active .step-num{background:var(--accent);color:#fff}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--border);color:var(--text-muted);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-num svg{width:12px;height:12px}
+.step-label{font-size:.82rem;color:var(--text-mid);line-height:1.3}
+.step-item.active .step-label{color:var(--primary);font-weight:600}
+.step-item.done .step-label{color:var(--text-mid)}
+.step-badge{margin-left:auto;font-size:.65rem;background:#fde8e8;color:#c53030;border-radius:10px;padding:2px 7px;font-weight:600;white-space:nowrap}
+.step-badge.ok{background:var(--green-bg);color:var(--green)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;padding:32px 40px 80px}
+@media(max-width:900px){.main{padding:20px 16px 80px}.sidebar{display:none}}
+
+/* ── SECTION HEADER ── */
+.sec-header{margin-bottom:28px}
+.sec-eyebrow{font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.sec-title{font-size:1.5rem;font-weight:700;color:var(--primary)}
+.sec-desc{font-size:.88rem;color:var(--text-muted);margin-top:6px}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card-title{font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+/* ── FORM ELEMENTS ── */
+.field-row{display:grid;gap:16px;margin-bottom:16px}
+.field-row.cols-2{grid-template-columns:1fr 1fr}
+.field-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.field-row.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.78rem;font-weight:600;color:var(--text-mid)}
+.field label span.req{color:#c53030;margin-left:2px}
+.field input,.field select,.field textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:.88rem;color:var(--text);background:var(--white);transition:border .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field textarea{min-height:80px;resize:vertical}
+.field-hint{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+
+/* ── RADIO / CHECK GROUPS ── */
+.radio-group,.check-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.radio-opt,.check-opt{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid var(--border);border-radius:7px;cursor:pointer;font-size:.82rem;transition:all .15s;user-select:none}
+.radio-opt:has(input:checked),.check-opt:has(input:checked){border-color:var(--accent);background:var(--accent-pale);color:var(--primary);font-weight:600}
+.radio-opt input,.check-opt input{accent-color:var(--accent)}
+
+/* ── REPEATING BLOCKS ── */
+.repeat-block{border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;background:#fafbfc;position:relative}
+.repeat-block-num{font-size:.72rem;font-weight:700;color:var(--accent);margin-bottom:10px}
+.btn-add-block{display:flex;align-items:center;gap:6px;padding:8px 16px;background:transparent;border:1.5px dashed var(--accent);color:var(--accent);border-radius:7px;font-size:.82rem;font-weight:600;cursor:pointer;margin-top:4px;transition:all .15s}
+.btn-add-block:hover{background:var(--accent-pale)}
+.btn-remove{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.8rem;padding:4px 8px;border-radius:4px}
+.btn-remove:hover{background:#fde8e8;color:#c53030}
+
+/* ── DOCUMENT CHECKLIST ── */
+.doc-category{margin-bottom:24px}
+.doc-cat-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--primary);color:#fff;border-radius:var(--radius) var(--radius) 0 0}
+.doc-cat-title{font-size:.88rem;font-weight:700}
+.doc-cat-count{font-size:.75rem;color:var(--accent-lite)}
+.doc-list{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);overflow:hidden}
+.doc-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:.85rem;cursor:pointer;transition:background .15s}
+.doc-item:last-child{border-bottom:none}
+.doc-item:hover{background:#f6f8fc}
+.doc-item input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.doc-item label{cursor:pointer;flex:1}
+.doc-req{font-size:.68rem;font-weight:700;color:#c53030;margin-left:6px}
+.doc-item:has(input:checked){background:var(--green-bg)}
+.doc-item:has(input:checked) label{color:var(--green)}
+
+/* ── NAV BUTTONS ── */
+.nav-bar{position:fixed;bottom:0;left:270px;right:0;background:var(--white);border-top:1px solid var(--border);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;z-index:50}
+@media(max-width:900px){.nav-bar{left:0}}
+.btn-prev{padding:10px 24px;background:transparent;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all .15s}
+.btn-prev:hover{border-color:var(--primary);color:var(--primary)}
+.btn-next{padding:10px 28px;background:var(--accent);border:none;border-radius:8px;font-size:.88rem;font-weight:700;color:var(--primary);cursor:pointer;transition:all .15s}
+.btn-next:hover{background:var(--accent-lite)}
+.btn-save{padding:10px 20px;background:transparent;border:1.5px solid var(--accent);border-radius:8px;font-size:.82rem;font-weight:600;color:var(--accent);cursor:pointer;transition:all .15s}
+.btn-save:hover{background:var(--accent-pale)}
+.nav-progress{font-size:.78rem;color:var(--text-muted)}
+.btn-submit{padding:12px 32px;background:var(--primary);border:none;border-radius:8px;font-size:.92rem;font-weight:700;color:#fff;cursor:pointer;transition:all .15s}
+.btn-submit:hover{background:var(--primary-lite)}
+
+/* ── SUCCESS ── */
+#success-screen{display:none;text-align:center;padding:60px 20px}
+#success-screen .success-icon{width:64px;height:64px;background:var(--green-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+#success-screen h2{font-size:1.6rem;color:var(--primary);margin-bottom:10px}
+#success-screen p{color:var(--text-mid);max-width:480px;margin:0 auto;line-height:1.6}
+
+/* ── CONDITIONAL SECTIONS ── */
+.cond-block{display:none;margin-top:12px;padding:16px;background:#f6f8fc;border-radius:var(--radius);border:1px solid var(--border)}
+.save-toast{display:none;position:fixed;top:70px;right:20px;background:var(--primary);color:#fff;padding:10px 18px;border-radius:8px;font-size:.82rem;font-weight:600;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">Clave Connect</span>
+  <span class="topbar-sub">· Cuestionario de Caso</span>
+  <span class="topbar-case" id="topbar-case"></span>
+</div>
+
+<div class="layout">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-group-label">Caso</div>
+  <div class="step-item active" data-step="0" onclick="goTo(0)">
+    <div class="step-num">1</div>
+    <div class="step-label">Información del Matrimonio</div>
+  </div>
+
+  <div class="sidebar-group-label">Beneficiario (Inmigrante)</div>
+  <div class="step-item" data-step="1" onclick="goTo(1)">
+    <div class="step-num">2</div>
+    <div class="step-label">Información Personal</div>
+  </div>
+  <div class="step-item" data-step="2" onclick="goTo(2)">
+    <div class="step-num">3</div>
+    <div class="step-label">Historial de Direcciones</div>
+  </div>
+  <div class="step-item" data-step="3" onclick="goTo(3)">
+    <div class="step-num">4</div>
+    <div class="step-label">Historial de Empleo</div>
+  </div>
+  <div class="step-item" data-step="4" onclick="goTo(4)">
+    <div class="step-num">5</div>
+    <div class="step-label">Entrada e Info Migratoria</div>
+  </div>
+  <div class="step-item" data-step="5" onclick="goTo(5)">
+    <div class="step-num">6</div>
+    <div class="step-label">Historial de Seguridad</div>
+  </div>
+
+  <div class="sidebar-group-label">Familia</div>
+  <div class="step-item" data-step="6" onclick="goTo(6)">
+    <div class="step-num">7</div>
+    <div class="step-label">Padres del Beneficiario</div>
+  </div>
+
+  <div class="sidebar-group-label">Peticionario (Ciudadano)</div>
+  <div class="step-item" data-step="7" onclick="goTo(7)">
+    <div class="step-num">8</div>
+    <div class="step-label">Información Personal</div>
+  </div>
+  <div class="step-item" data-step="8" onclick="goTo(8)">
+    <div class="step-num">9</div>
+    <div class="step-label">Direcciones y Empleo</div>
+  </div>
+  <div class="step-item" data-step="9" onclick="goTo(9)">
+    <div class="step-num">10</div>
+    <div class="step-label">Información Financiera</div>
+  </div>
+
+  <div class="sidebar-group-label">Joint Sponsor</div>
+  <div class="step-item" data-step="10" onclick="goTo(10)">
+    <div class="step-num">11</div>
+    <div class="step-label">Joint Sponsor</div>
+  </div>
+
+  <div class="sidebar-group-label">Documentos y Cierre</div>
+  <div class="step-item" data-step="11" onclick="goTo(11)">
+    <div class="step-num">12</div>
+    <div class="step-label">Lista de Documentos</div>
+  </div>
+  <div class="step-item" data-step="12" onclick="goTo(12)">
+    <div class="step-num">13</div>
+    <div class="step-label">Información Adicional</div>
+  </div>
+</nav>
+
+<!-- ══ MAIN CONTENT ══ -->
+<main class="main" id="main-content">
+<form id="intake-form" novalidate>
+
+<!-- ════ STEP 0: MATRIMONIO ════ -->
+<div class="step-panel" data-panel="0">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 1 de 13</div>
+    <div class="sec-title">Información del Matrimonio</div>
+    <div class="sec-desc">Datos básicos sobre el matrimonio y evidencia de relación bona fide.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Detalles del Matrimonio</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Fecha de matrimonio <span class="req">*</span></label><input type="date" name="Fecha_matrimonio" required></div>
+      <div class="field"><label>Lugar (ciudad, estado/país) <span class="req">*</span></label><input type="text" name="Lugar_matrimonio" placeholder="Ej: Houston, TX"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Tipo de ceremonia</label>
+        <select name="Tipo_ceremonia">
+          <option value="">Seleccionar</option>
+          <option>Civil (juzgado/corte)</option>
+          <option>Religiosa</option>
+          <option>Ambas (civil y religiosa)</option>
+        </select>
+      </div>
+      <div class="field"><label>¿Viven juntos actualmente?</label>
+        <select name="Viven_juntos">
+          <option value="">Seleccionar</option>
+          <option>Sí</option>
+          <option>No (explicar en notas)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Dirección actual (donde viven juntos)</label><input type="text" name="Direccion_actual" placeholder="Calle, ciudad, estado, ZIP"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Evidencia de Matrimonio Bona Fide</div>
+    <div class="sec-desc" style="margin-bottom:14px;font-size:.82rem;color:var(--text-muted)">Selecciona todos los tipos de evidencia que tienen disponibles:</div>
+    <div class="check-group">
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Fotos de la boda y vida en pareja"> Fotos de la boda y vida en pareja</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Cuenta bancaria conjunta"> Cuenta bancaria conjunta</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Arrendamiento o hipoteca conjunta"> Arrendamiento/hipoteca conjunta</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Seguro de vida o médico con beneficiario"> Seguro con beneficiario</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Servicios públicos a nombre de ambos"> Servicios públicos (ambos)</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Hijos en común"> Hijos en común</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Taxes conjuntos"> Taxes conjuntos</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Cartas de apoyo de familia/amigos"> Cartas de apoyo</label>
+      <label class="check-opt"><input type="checkbox" name="MarEv[]" value="Redes sociales / viajes juntos"> Redes sociales / viajes juntos</label>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 1: BENEFICIARIO PERSONAL ════ -->
+<div class="step-panel" data-panel="1" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 2 de 13</div>
+    <div class="sec-title">Beneficiario — Información Personal</div>
+    <div class="sec-desc">La persona que solicita la residencia permanente (el/la inmigrante).</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Nombre Legal Completo</div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Nombre(s) <span class="req">*</span></label><input type="text" name="Ben_nombre" required></div>
+      <div class="field"><label>Primer Apellido <span class="req">*</span></label><input type="text" name="Ben_apellido1" required></div>
+      <div class="field"><label>Segundo Apellido</label><input type="text" name="Ben_apellido2"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Otros nombres usados (apodos, nombre de soltera, etc.)</label><input type="text" name="Ben_otros_nombres" placeholder="Si aplica"></div>
+      <div class="field"><label>Género</label>
+        <select name="Ben_genero">
+          <option value="">Seleccionar</option>
+          <option>Masculino</option><option>Femenino</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Información de Nacimiento</div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Fecha de nacimiento <span class="req">*</span></label><input type="date" name="Ben_fecha_nac" required></div>
+      <div class="field"><label>Ciudad y país de nacimiento <span class="req">*</span></label><input type="text" name="Ben_lugar_nac" placeholder="Ej: Bogotá, Colombia" required></div>
+      <div class="field"><label>Nacionalidad actual <span class="req">*</span></label><input type="text" name="Ben_nacionalidad" placeholder="Ej: Colombiana" required></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Ha vivido en otros países por más de 6 meses?</label>
+        <select name="Ben_paises_residencia_prev" id="ben-paises-prev">
+          <option value="">Seleccionar</option>
+          <option>No, solo mi país de nacimiento</option>
+          <option>Sí</option>
+        </select>
+      </div>
+      <div class="field" id="ben-paises-detalle-field" style="display:none"><label>¿En qué países? (aparte del de nacimiento)</label><input type="text" name="Ben_paises_detalle" placeholder="Ej: Venezuela 2018-2020, México 2021"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pasaporte</div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Número de pasaporte <span class="req">*</span></label><input type="text" name="Ben_pasaporte_num" required></div>
+      <div class="field"><label>País emisor</label><input type="text" name="Ben_pasaporte_pais"></div>
+      <div class="field"><label>Fecha de vencimiento</label><input type="date" name="Ben_pasaporte_exp"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Características Físicas (para I-485)</div>
+    <div class="field-row cols-4">
+      <div class="field"><label>Estatura</label><input type="text" name="Ben_estatura" placeholder="Ej: 5'6&quot; / 1.68m"></div>
+      <div class="field"><label>Peso</label><input type="text" name="Ben_peso" placeholder="Ej: 140 lbs"></div>
+      <div class="field"><label>Color de ojos</label>
+        <select name="Ben_ojos">
+          <option value="">Seleccionar</option>
+          <option>Negros</option><option>Cafés/Marrones</option><option>Verdes</option><option>Azules</option><option>Grises</option><option>Avellana</option>
+        </select>
+      </div>
+      <div class="field"><label>Color de cabello</label>
+        <select name="Ben_cabello">
+          <option value="">Seleccionar</option>
+          <option>Negro</option><option>Café/Castaño</option><option>Rubio</option><option>Rojo</option><option>Gris/Canoso</option><option>Blanco</option><option>Rapado/Sin cabello</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Contacto e Identificación</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Teléfono <span class="req">*</span></label><input type="tel" name="Ben_telefono" placeholder="(xxx) xxx-xxxx" required></div>
+      <div class="field"><label>Correo electrónico</label><input type="email" name="Ben_email"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Número de Seguro Social (si tiene)</label><input type="text" name="Ben_ssn" placeholder="XXX-XX-XXXX (si aplica)"><div class="field-hint">Solo si tuvo status previo con autorización de trabajo</div></div>
+      <div class="field"><label>Número A (si tiene)</label><input type="text" name="Ben_a_number" placeholder="A-XXXXXXXXX"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Estado Civil</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Tuvo matrimonios anteriores?</label>
+        <select name="Ben_matrimonios_prev" id="ben-mat-prev">
+          <option value="">Seleccionar</option>
+          <option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="cond-block" id="ben-mat-prev-detail">
+      <div class="field"><label>Detallar: ¿cómo terminó? ¿tiene documento de divorcio o acta de defunción?</label><textarea name="Ben_matrimonios_prev_detalle"></textarea></div>
+    </div>
+    <div class="field-row cols-2" style="margin-top:12px">
+      <div class="field"><label>¿Tiene hijos?</label>
+        <select name="Ben_hijos" id="ben-hijos">
+          <option value="">Seleccionar</option>
+          <option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="cond-block" id="ben-hijos-detail">
+      <div class="field"><label>Nombre(s) del/los hijo(s), fecha de nacimiento y país de nacimiento</label><textarea name="Ben_hijos_detalle" placeholder="Ej: María García, 15/03/2015, Colombia"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 2: BENEFICIARIO DIRECCIONES ════ -->
+<div class="step-panel" data-panel="2" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 3 de 13</div>
+    <div class="sec-title">Beneficiario — Historial de Direcciones</div>
+    <div class="sec-desc">Últimos 5 años de domicilios. Incluye dirección actual primero.</div>
+  </div>
+  <div id="ben-addr-list">
+    <div class="repeat-block" id="ben-addr-1">
+      <div class="repeat-block-num">Dirección 1 (más reciente)</div>
+      <div class="field-row"><div class="field"><label>Calle y número</label><input type="text" name="Ben_Dir1_calle"></div></div>
+      <div class="field-row cols-3">
+        <div class="field"><label>Ciudad</label><input type="text" name="Ben_Dir1_ciudad"></div>
+        <div class="field"><label>Estado</label><input type="text" name="Ben_Dir1_estado"></div>
+        <div class="field"><label>ZIP / Código postal</label><input type="text" name="Ben_Dir1_zip"></div>
+      </div>
+      <div class="field-row cols-3">
+        <div class="field"><label>País</label><input type="text" name="Ben_Dir1_pais" value="Estados Unidos"></div>
+        <div class="field"><label>Desde</label><input type="month" name="Ben_Dir1_desde"></div>
+        <div class="field"><label>Hasta</label><input type="month" name="Ben_Dir1_hasta" placeholder="Presente si es actual"></div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn-add-block" onclick="addBenAddr()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M12 5v14M5 12h14"/></svg>
+    Agregar otra dirección
+  </button>
+</div>
+
+<!-- ════ STEP 3: BENEFICIARIO EMPLEO ════ -->
+<div class="step-panel" data-panel="3" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 4 de 13</div>
+    <div class="sec-title">Beneficiario — Historial de Empleo</div>
+    <div class="sec-desc">Últimos 5 años. Si estuvo desempleado, estudiando o en casa, indícalo también.</div>
+  </div>
+  <div id="ben-emp-list">
+    <div class="repeat-block" id="ben-emp-1">
+      <div class="repeat-block-num">Empleo 1 (más reciente)</div>
+      <div class="field-row cols-2">
+        <div class="field"><label>Empleador / Escuela / Estado</label><input type="text" name="Ben_Emp1_empleador" placeholder="Ej: Desempleado, Estudiante, Walmart..."></div>
+        <div class="field"><label>Puesto / Rol</label><input type="text" name="Ben_Emp1_puesto"></div>
+      </div>
+      <div class="field-row cols-3">
+        <div class="field"><label>Dirección del empleador</label><input type="text" name="Ben_Emp1_direccion"></div>
+        <div class="field"><label>Desde</label><input type="month" name="Ben_Emp1_desde"></div>
+        <div class="field"><label>Hasta</label><input type="month" name="Ben_Emp1_hasta"></div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn-add-block" onclick="addBenEmp()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M12 5v14M5 12h14"/></svg>
+    Agregar otro empleo
+  </button>
+</div>
+
+<!-- ════ STEP 4: ENTRADA E HISTORIAL MIGRATORIO ════ -->
+<div class="step-panel" data-panel="4" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 5 de 13</div>
+    <div class="sec-title">Beneficiario — Entrada e Info Migratoria</div>
+    <div class="sec-desc">Información sobre la última entrada a EE.UU. y el I-94.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Última Entrada a EE.UU.</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Fecha de última entrada <span class="req">*</span></label><input type="date" name="Ben_fecha_entrada" required></div>
+      <div class="field"><label>Puerto de entrada (ciudad/aeropuerto)</label><input type="text" name="Ben_puerto_entrada" placeholder="Ej: Houston, TX — IAH"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Tipo de visa con que entró</label><input type="text" name="Ben_tipo_visa" placeholder="Ej: B-2, F-1, Sin visa (EWI)"></div>
+      <div class="field"><label>Fecha de vencimiento de la visa</label><input type="date" name="Ben_fecha_exp_visa"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Número de I-94</label><input type="text" name="Ben_i94" placeholder="11 dígitos"></div>
+      <div class="field"><label>Fecha de vencimiento del I-94 / estadía autorizada</label><input type="date" name="Ben_i94_exp"><div class="field-hint">La fecha que dice "Admit Until" en tu I-94. Si dice "D/S" escríbelo.</div></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Clase de admisión (en el I-94)</label><input type="text" name="Ben_clase_admision" placeholder="Ej: B-2, F-1, J-1, WT..."></div>
+      <div class="field"><label>¿Cuántas veces ha entrado a EE.UU. en total?</label><input type="number" name="Hist_num_entradas" min="1" placeholder="Ej: 3"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Detalle de entradas previas (fechas aproximadas, visas usadas)</label><textarea name="Hist_entradas_detalle" placeholder="Ej: 2019 visa B-2, regresó Colombia. 2021 visa B-1 por 3 meses..."></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Viajes Fuera de EE.UU. (últimos 5 años)</div>
+    <div class="field-row">
+      <div class="field"><label>¿Ha salido de EE.UU. desde que llegó esta vez?</label>
+        <select name="Seg_viajes">
+          <option value="">Seleccionar</option>
+          <option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Si sí: detallar destinos, fechas aproximadas y duración</label><textarea name="Seg_viajes_detalle" placeholder="Ej: Colombia, diciembre 2023, 2 semanas"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 5: SEGURIDAD ════ -->
+<div class="step-panel" data-panel="5" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 6 de 13</div>
+    <div class="sec-title">Beneficiario — Historial de Seguridad</div>
+    <div class="sec-desc">El I-485 requiere responder estas preguntas. Sé honesto — hay opciones legales para muchas situaciones.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Preguntas de Seguridad</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Tiene orden de deportación o expulsión?</label>
+        <select name="Seg_deportacion">
+          <option value="">Seleccionar</option><option>No</option><option>Sí</option>
+        </select>
+      </div>
+      <div class="field"><label>¿Ha solicitado beneficios migratorios antes?</label>
+        <select name="Seg_beneficios_prev">
+          <option value="">Seleccionar</option><option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Número de caso previo (si aplica)</label><input type="text" name="Seg_caso_num" placeholder="Ej: A-XXXXXXXX"></div>
+      <div class="field"><label>¿Ha sido arrestado o tiene antecedentes penales?</label>
+        <select name="Seg_arresto">
+          <option value="">Seleccionar</option><option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Ha trabajado en EE.UU. sin autorización?</label>
+        <select name="Seg_trabajo_sin_auth">
+          <option value="">Seleccionar</option><option>No</option><option>Sí, brevemente</option><option>Sí, por largo tiempo</option>
+        </select>
+      </div>
+      <div class="field"><label>¿Ha recibido beneficios públicos en EE.UU.?</label>
+        <select name="Seg_beneficios_publicos">
+          <option value="">Seleccionar</option><option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Si respondiste Sí a alguna — explica brevemente:</label><textarea name="Seg_detalle_general" placeholder="Explica la situación. Esto es confidencial y nos ayuda a preparar tu caso correctamente."></textarea></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Solicitar EAD (permiso de trabajo) con el I-485?</label>
+        <select name="EAD_solicitar">
+          <option value="">Seleccionar</option><option>Sí (I-765)</option><option>No por ahora</option>
+        </select>
+      </div>
+      <div class="field"><label>Examen médico I-693</label>
+        <select name="Med_exam">
+          <option value="">Seleccionar</option>
+          <option>Sí, ya lo hice</option>
+          <option>No, aún no</option>
+          <option>Tengo cita programada</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row" id="med-exam-date-field" style="display:none">
+      <div class="field"><label>Fecha del examen médico</label><input type="date" name="Med_exam_fecha"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 6: PADRES ════ -->
+<div class="step-panel" data-panel="6" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 7 de 13</div>
+    <div class="sec-title">Familia — Padres del Beneficiario</div>
+    <div class="sec-desc">El I-485 solicita información sobre los padres del beneficiario.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Padre</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Nombre completo del padre</label><input type="text" name="Padre_nombre"></div>
+      <div class="field"><label>Estado</label>
+        <select name="Padre_vivo" id="padre-vivo-sel">
+          <option value="">Seleccionar</option><option>Vive</option><option>Falleció</option>
+        </select>
+      </div>
+    </div>
+    <div id="padre-vivo-fields">
+      <div class="field-row cols-2">
+        <div class="field"><label>Fecha de nacimiento</label><input type="date" name="Padre_fecha_nac"></div>
+        <div class="field"><label>Ciudad y país de nacimiento</label><input type="text" name="Padre_lugar_nac"></div>
+      </div>
+      <div class="field-row"><div class="field"><label>País de residencia actual</label><input type="text" name="Padre_residencia"></div></div>
+    </div>
+    <div id="padre-fallecio-fields" style="display:none">
+      <div class="field-row cols-2">
+        <div class="field"><label>Ciudad y país de nacimiento</label><input type="text" name="Padre_lugar_nac_f"></div>
+        <div class="field"><label>Fecha de fallecimiento (aprox.)</label><input type="date" name="Padre_fecha_muerte"></div>
+      </div>
+      <div class="field-row"><div class="field"><label>Lugar de fallecimiento</label><input type="text" name="Padre_lugar_muerte"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Madre</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Nombre completo de la madre</label><input type="text" name="Madre_nombre"></div>
+      <div class="field"><label>Estado</label>
+        <select name="Madre_viva" id="madre-viva-sel">
+          <option value="">Seleccionar</option><option>Vive</option><option>Falleció</option>
+        </select>
+      </div>
+    </div>
+    <div id="madre-viva-fields">
+      <div class="field-row cols-2">
+        <div class="field"><label>Fecha de nacimiento</label><input type="date" name="Madre_fecha_nac"></div>
+        <div class="field"><label>Ciudad y país de nacimiento</label><input type="text" name="Madre_lugar_nac"></div>
+      </div>
+      <div class="field-row"><div class="field"><label>País de residencia actual</label><input type="text" name="Madre_residencia"></div></div>
+    </div>
+    <div id="madre-fallecio-fields" style="display:none">
+      <div class="field-row cols-2">
+        <div class="field"><label>Ciudad y país de nacimiento</label><input type="text" name="Madre_lugar_nac_f"></div>
+        <div class="field"><label>Fecha de fallecimiento (aprox.)</label><input type="date" name="Madre_fecha_muerte"></div>
+      </div>
+      <div class="field-row"><div class="field"><label>Lugar de fallecimiento</label><input type="text" name="Madre_lugar_muerte"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hijos del Beneficiario</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Tiene hijos?</label>
+        <select name="Ben_hijos" id="ben-hijos2">
+          <option value="">Seleccionar</option><option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="cond-block" id="ben-hijos-detail2">
+      <div class="field"><label>Nombre, fecha de nacimiento y país de cada hijo</label><textarea name="Ben_hijos_detalle" placeholder="Ej: María García, 15/03/2015, Colombia&#10;Juan García, 10/08/2018, EE.UU."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 7: PETICIONARIO PERSONAL ════ -->
+<div class="step-panel" data-panel="7" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 8 de 13</div>
+    <div class="sec-title">Peticionario — Información Personal</div>
+    <div class="sec-desc">El/la ciudadano(a) estadounidense que presenta la petición.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Nombre Legal Completo</div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Nombre(s) <span class="req">*</span></label><input type="text" name="Pet_nombre" required></div>
+      <div class="field"><label>Primer Apellido <span class="req">*</span></label><input type="text" name="Pet_apellido1" required></div>
+      <div class="field"><label>Segundo Apellido</label><input type="text" name="Pet_apellido2"></div>
+    </div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Fecha de nacimiento <span class="req">*</span></label><input type="date" name="Pet_fecha_nac" required></div>
+      <div class="field"><label>Ciudad y país de nacimiento</label><input type="text" name="Pet_lugar_nac" placeholder="Ej: Dallas, TX, EE.UU."></div>
+      <div class="field"><label>Número de Seguro Social <span class="req">*</span></label><input type="text" name="Pet_ssn" placeholder="XXX-XX-XXXX" required></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Teléfono <span class="req">*</span></label><input type="tel" name="Pet_telefono" placeholder="(xxx) xxx-xxxx" required></div>
+      <div class="field"><label>Correo electrónico</label><input type="email" name="Pet_email"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Ciudadanía Estadounidense</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Tipo de documento que prueba ciudadanía</label>
+        <select name="Pet_ciudadania_doc">
+          <option value="">Seleccionar</option>
+          <option>Acta de nacimiento de EE.UU.</option>
+          <option>Pasaporte americano</option>
+          <option>Certificado de naturalización</option>
+          <option>Certificado de ciudadanía</option>
+        </select>
+      </div>
+      <div class="field"><label>Número del documento (si aplica)</label><input type="text" name="Pet_id_num" placeholder="Número de pasaporte o certificado"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Tuvo matrimonios anteriores?</label>
+        <select name="Pet_matrimonios_prev" id="pet-mat-prev">
+          <option value="">Seleccionar</option><option>No</option><option>Sí</option>
+        </select>
+      </div>
+    </div>
+    <div class="cond-block" id="pet-mat-prev-detail">
+      <div class="field"><label>Detallar: ¿cómo terminó? ¿tiene decreto de divorcio?</label><textarea name="Pet_matrimonios_prev_detalle"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 8: PETICIONARIO DIRECCIONES Y EMPLEO ════ -->
+<div class="step-panel" data-panel="8" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 9 de 13</div>
+    <div class="sec-title">Peticionario — Direcciones y Empleo</div>
+    <div class="sec-desc">El I-130 requiere el historial de 5 años del peticionario también.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Historial de Direcciones (5 años)</div>
+    <div id="pet-addr-list">
+      <div class="repeat-block">
+        <div class="repeat-block-num">Dirección 1 (más reciente)</div>
+        <div class="field-row"><div class="field"><label>Calle y número</label><input type="text" name="Pet_Dir1_calle"></div></div>
+        <div class="field-row cols-3">
+          <div class="field"><label>Ciudad</label><input type="text" name="Pet_Dir1_ciudad"></div>
+          <div class="field"><label>Estado</label><input type="text" name="Pet_Dir1_estado"></div>
+          <div class="field"><label>ZIP</label><input type="text" name="Pet_Dir1_zip"></div>
+        </div>
+        <div class="field-row cols-2">
+          <div class="field"><label>Desde</label><input type="month" name="Pet_Dir1_desde"></div>
+          <div class="field"><label>Hasta (o "Presente")</label><input type="month" name="Pet_Dir1_hasta"></div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn-add-block" onclick="addPetAddr()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M12 5v14M5 12h14"/></svg>
+      Agregar otra dirección
+    </button>
+  </div>
+  <div class="card">
+    <div class="card-title">Empleo Actual</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Empleador actual</label><input type="text" name="Pet_empleo" placeholder="Nombre de la empresa"></div>
+      <div class="field"><label>Puesto / Cargo</label><input type="text" name="Pet_puesto"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Dirección del empleador</label><input type="text" name="Pet_empleo_dir"></div>
+      <div class="field"><label>Desde (fecha inicio)</label><input type="month" name="Pet_empleo_desde"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 9: PETICIONARIO FINANZAS ════ -->
+<div class="step-panel" data-panel="9" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 10 de 13</div>
+    <div class="sec-title">Peticionario — Información Financiera (I-864)</div>
+    <div class="sec-desc">El Affidavit of Support requiere los últimos 3 años de ingresos del peticionario.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Ingresos — Últimos 3 Años</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+        <thead>
+          <tr style="background:var(--bg)">
+            <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">Año</th>
+            <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">Ingreso total</th>
+            <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">Filing Status</th>
+            <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">¿Presentó taxes?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)" id="pet-y1-label">2025</td>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><input type="text" name="Pet_income_y1" placeholder="$0,000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"></td>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)">
+              <select name="Pet_filing_y1" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px">
+                <option value="">Seleccionar</option>
+                <option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option>
+              </select>
+            </td>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)">
+              <select name="Pet_doc_y1" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px">
+                <option>Sí, tengo el tax return</option><option>No presenté (razón en notas)</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)" id="pet-y2-label">2024</td>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><input type="text" name="Pet_income_y2" placeholder="$0,000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"></td>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)">
+              <select name="Pet_filing_y2" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px">
+                <option value="">Seleccionar</option>
+                <option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option>
+              </select>
+            </td>
+            <td style="padding:10px 12px;border-bottom:1px solid var(--border)">
+              <select name="Pet_doc_y2" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px">
+                <option>Sí, tengo el tax return</option><option>No presenté (razón en notas)</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:10px 12px" id="pet-y3-label">2023</td>
+            <td style="padding:10px 12px"><input type="text" name="Pet_income_y3" placeholder="$0,000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"></td>
+            <td style="padding:10px 12px">
+              <select name="Pet_filing_y3" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px">
+                <option value="">Seleccionar</option>
+                <option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option>
+              </select>
+            </td>
+            <td style="padding:10px 12px">
+              <select name="Pet_doc_y3" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px">
+                <option>Sí, tengo el tax return</option><option>No presenté (razón en notas)</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Household Size y Activos</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Ingreso actual anual (aproximado)</label><input type="text" name="Pet_ingreso_actual" placeholder="$00,000"><div class="field-hint">Lo que ganas este año, no el pasado</div></div>
+      <div class="field"><label>Número de personas en el hogar (household size)</label><input type="number" name="Household_size" min="2" placeholder="Ej: 2 (tú + beneficiario)"><div class="field-hint">Incluye al peticionario, beneficiario, e hijos dependientes</div></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Necesita incluir activos para completar el requisito de ingresos?</label>
+        <select name="Pet_necesita_activos" id="pet-activos-sel">
+          <option value="">Seleccionar</option>
+          <option>No, mi ingreso cubre el requisito</option>
+          <option>Sí, necesito incluir ahorros/propiedades</option>
+        </select>
+      </div>
+    </div>
+    <div class="cond-block" id="pet-activos-detail">
+      <div class="field-row cols-3">
+        <div class="field"><label>Ahorros en cuenta bancaria</label><input type="text" name="Pet_activo_ahorros" placeholder="$0,000"></div>
+        <div class="field"><label>Valor de propiedades (equity)</label><input type="text" name="Pet_activo_propiedad" placeholder="$0,000"></div>
+        <div class="field"><label>Inversiones / acciones</label><input type="text" name="Pet_activo_inversiones" placeholder="$0,000"></div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Documentos de ingresos disponibles</label>
+        <div class="check-group">
+          <label class="check-opt"><input type="checkbox" name="IncDoc[]" value="W-2"> W-2</label>
+          <label class="check-opt"><input type="checkbox" name="IncDoc[]" value="1099"> 1099</label>
+          <label class="check-opt"><input type="checkbox" name="IncDoc[]" value="Carta del empleador"> Carta del empleador</label>
+          <label class="check-opt"><input type="checkbox" name="IncDoc[]" value="Pay stubs últimos 6 meses"> Pay stubs (6 meses)</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 10: JOINT SPONSOR ════ -->
+<div class="step-panel" data-panel="10" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 11 de 13</div>
+    <div class="sec-title">Joint Sponsor</div>
+    <div class="sec-desc">Necesario cuando el ingreso del peticionario no alcanza el 125% del nivel de pobreza federal.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">¿Se necesita Joint Sponsor?</div>
+    <div class="radio-group">
+      <label class="radio-opt"><input type="radio" name="Necesita_joint_sponsor" value="No"> No — el ingreso del peticionario es suficiente</label>
+      <label class="radio-opt"><input type="radio" name="Necesita_joint_sponsor" value="Sí"> Sí — necesitamos un joint sponsor</label>
+    </div>
+  </div>
+  <div id="js-section" style="display:none">
+    <div class="card">
+      <div class="card-title">Joint Sponsor — Información Personal</div>
+      <div class="field-row cols-3">
+        <div class="field"><label>Nombre(s)</label><input type="text" name="JS_nombre"></div>
+        <div class="field"><label>Primer Apellido</label><input type="text" name="JS_apellido1"></div>
+        <div class="field"><label>Segundo Apellido</label><input type="text" name="JS_apellido2"></div>
+      </div>
+      <div class="field-row cols-3">
+        <div class="field"><label>Fecha de nacimiento</label><input type="date" name="JS_fecha_nac"></div>
+        <div class="field"><label>Ciudad y país de nacimiento</label><input type="text" name="JS_lugar_nac"></div>
+        <div class="field"><label>SSN</label><input type="text" name="JS_ssn" placeholder="XXX-XX-XXXX"></div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field"><label>Teléfono</label><input type="tel" name="JS_telefono" placeholder="(xxx) xxx-xxxx"></div>
+        <div class="field"><label>Correo electrónico</label><input type="email" name="JS_email"></div>
+      </div>
+      <div class="field-row cols-2">
+        <div class="field"><label>Estatus migratorio</label>
+          <select name="JS_estatus">
+            <option value="">Seleccionar</option>
+            <option>Ciudadano/a estadounidense</option>
+            <option>Residente permanente (green card)</option>
+          </select>
+        </div>
+        <div class="field"><label>Relación con el beneficiario</label><input type="text" name="JS_relacion" placeholder="Ej: tía, amigo, hermano"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Dirección completa</label><input type="text" name="JS_direccion" placeholder="Calle, ciudad, estado, ZIP"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Joint Sponsor — Información Financiera</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+          <thead>
+            <tr style="background:var(--bg)">
+              <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">Año</th>
+              <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">Ingreso total</th>
+              <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">Filing Status</th>
+              <th style="text-align:left;padding:10px 12px;border-bottom:2px solid var(--border)">¿Presentó taxes?</th>
+            </tr>
+          </thead>
+          <tbody id="js-tax-table">
+            <tr>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)" id="js-y1-label">2025</td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><input type="text" name="JS_income_y1" placeholder="$0,000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"></td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><select name="JS_filing_y1" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"><option value="">Seleccionar</option><option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option></select></td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><select name="JS_doc_y1" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"><option>Sí</option><option>No presenté</option></select></td>
+            </tr>
+            <tr>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)" id="js-y2-label">2024</td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><input type="text" name="JS_income_y2" placeholder="$0,000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"></td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><select name="JS_filing_y2" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"><option value="">Seleccionar</option><option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option></select></td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--border)"><select name="JS_doc_y2" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"><option>Sí</option><option>No presenté</option></select></td>
+            </tr>
+            <tr>
+              <td style="padding:10px 12px" id="js-y3-label">2023</td>
+              <td style="padding:10px 12px"><input type="text" name="JS_income_y3" placeholder="$0,000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"></td>
+              <td style="padding:10px 12px"><select name="JS_filing_y3" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"><option value="">Seleccionar</option><option>Single</option><option>Married Filing Jointly</option><option>Married Filing Separately</option><option>Head of Household</option></select></td>
+              <td style="padding:10px 12px"><select name="JS_doc_y3" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px"><option>Sí</option><option>No presenté</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="field-row cols-2" style="margin-top:16px">
+        <div class="field"><label>Ingreso actual anual</label><input type="text" name="JS_ingreso_actual" placeholder="$00,000"></div>
+        <div class="field"><label>Household size del joint sponsor</label><input type="number" name="JS_household_size" min="1" placeholder="Ej: 4"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STEP 11: DOCUMENTOS ════ -->
+<div class="step-panel" data-panel="11" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 12 de 13</div>
+    <div class="sec-title">Lista de Documentos</div>
+    <div class="sec-desc">Marca los documentos que ya tienes disponibles. Esto nos ayuda a preparar tu checklist final.</div>
+  </div>
+
+  <div class="doc-category">
+    <div class="doc-cat-header">
+      <span class="doc-cat-title">Beneficiario (Inmigrante)</span>
+      <span class="doc-cat-count">6 requeridos</span>
+    </div>
+    <div class="doc-list">
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Acta de nacimiento del beneficiario" id="d1"><label for="d1">Acta de nacimiento del beneficiario <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Pasaporte del beneficiario" id="d2"><label for="d2">Pasaporte del beneficiario <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Visa americana del beneficiario" id="d3"><label for="d3">Visa americana del beneficiario <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Formulario I-94 (última admisión)" id="d4"><label for="d4">Formulario I-94 (última admisión) <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Acta de matrimonio" id="d5"><label for="d5">Acta de matrimonio <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="2 fotos tipo pasaporte (beneficiario)" id="d6"><label for="d6">2 fotos tipo pasaporte (beneficiario) <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Acta de divorcio previo (beneficiario)" id="d7"><label for="d7">Acta de divorcio previo (si aplica)</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="EAD anterior (beneficiario)" id="d8"><label for="d8">EAD anterior (si tuvo)</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Historial de viajes DHS (beneficiario)" id="d9"><label for="d9">Historial de viajes (travel history DHS)</label></div>
+    </div>
+  </div>
+
+  <div class="doc-category">
+    <div class="doc-cat-header">
+      <span class="doc-cat-title">Peticionario (Ciudadano)</span>
+      <span class="doc-cat-count">9 requeridos</span>
+    </div>
+    <div class="doc-list">
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Acta de nacimiento del peticionario" id="d10"><label for="d10">Acta de nacimiento del peticionario <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Pasaporte o ID del peticionario" id="d11"><label for="d11">Pasaporte o Driver's License del peticionario <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Tax return peticionario año más reciente" id="d12"><label for="d12">Tax return — año más reciente <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="W-2 peticionario año más reciente" id="d13"><label for="d13">W-2 — año más reciente <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Pay stubs últimos 6 meses (peticionario)" id="d14"><label for="d14">Pay stubs — últimos 6 meses <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Carta del empleador (peticionario)" id="d15"><label for="d15">Carta del empleador <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="2 fotos tipo pasaporte (peticionario)" id="d16"><label for="d16">2 fotos tipo pasaporte (peticionario) <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Tax return peticionario año 2" id="d17"><label for="d17">Tax return — año 2</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Tax return peticionario año 3" id="d18"><label for="d18">Tax return — año 3</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Acta de terminación matrimonio previo (peticionario)" id="d19"><label for="d19">Documento de divorcio previo (si aplica)</label></div>
+    </div>
+  </div>
+
+  <div class="doc-category">
+    <div class="doc-cat-header">
+      <span class="doc-cat-title">Evidencia de Matrimonio Bona Fide</span>
+      <span class="doc-cat-count">1 requerido</span>
+    </div>
+    <div class="doc-list">
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Fotos de la relación y boda" id="d20"><label for="d20">Fotos de la relación y boda <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Estado de cuenta bancario conjunto" id="d21"><label for="d21">Estado de cuenta bancario conjunto</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Contrato de arriendo o hipoteca conjunta" id="d22"><label for="d22">Contrato de arriendo o hipoteca conjunta</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Seguro médico o de vida conjunto" id="d23"><label for="d23">Seguro médico o de vida conjunto</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Servicios públicos a nombre de ambos" id="d24"><label for="d24">Servicios públicos a nombre de ambos</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Taxes conjuntos" id="d25"><label for="d25">Taxes conjuntos (si aplica)</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Cartas de apoyo de familia y amigos" id="d26"><label for="d26">Cartas de apoyo de familia/amigos</label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Publicaciones en redes sociales" id="d27"><label for="d27">Publicaciones en redes sociales / viajes juntos</label></div>
+    </div>
+  </div>
+
+  <div class="doc-category" id="js-docs-section" style="display:none">
+    <div class="doc-cat-header">
+      <span class="doc-cat-title">Joint Sponsor</span>
+      <span class="doc-cat-count">8 requeridos</span>
+    </div>
+    <div class="doc-list">
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Acta de nacimiento del joint sponsor" id="d30"><label for="d30">Acta de nacimiento <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Pasaporte o ID del joint sponsor" id="d31"><label for="d31">Pasaporte o ID <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Tax return JS año 1" id="d32"><label for="d32">Tax return — año 1 <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Tax return JS año 2" id="d33"><label for="d33">Tax return — año 2 <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Tax return JS año 3" id="d34"><label for="d34">Tax return — año 3 <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="W-2 JS año más reciente" id="d35"><label for="d35">W-2 año más reciente <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Pay stubs JS últimos 6 meses" id="d36"><label for="d36">Pay stubs últimos 6 meses <span class="doc-req">Requerido</span></label></div>
+      <div class="doc-item"><input type="checkbox" name="Doc[]" value="Carta del empleador (JS)" id="d37"><label for="d37">Carta del empleador <span class="doc-req">Requerido</span></label></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Documentos Pendientes / Notas</div>
+    <div class="field"><label>Documentos que aún no tienes o situaciones especiales</label><textarea name="Doc_pendientes" placeholder="Ej: El acta de nacimiento está en trámite. Tengo acta de nacimiento pero no tiene apostilla..."></textarea></div>
+  </div>
+</div>
+
+<!-- ════ STEP 12: ADICIONAL Y ENVÍO ════ -->
+<div class="step-panel" data-panel="12" style="display:none">
+  <div class="sec-header">
+    <div class="sec-eyebrow">Paso 13 de 13</div>
+    <div class="sec-title">Información Adicional y Envío</div>
+    <div class="sec-desc">Último paso — agrega notas o preguntas antes de enviar.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Contacto de Emergencia</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Nombre completo</label><input type="text" name="EC_nombre"></div>
+      <div class="field"><label>Relación</label><input type="text" name="EC_relacion" placeholder="Ej: madre, hermano, amigo"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Teléfono</label><input type="tel" name="EC_telefono"></div>
+      <div class="field"><label>País de residencia</label><input type="text" name="EC_pais"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Notas y Preguntas</div>
+    <div class="field-row">
+      <div class="field"><label>Situaciones especiales que debemos saber</label><textarea name="Adicional_notas" placeholder="Ej: Entré sin visa, estuve más tiempo del permitido, tengo asilo pendiente, tengo una visa vencida..." style="min-height:100px"></textarea></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Preguntas para Clave Connect</label><textarea name="Adicional_preguntas" placeholder="Escribe cualquier duda que tengas sobre el proceso..."></textarea></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>¿Cómo nos encontraste?</label>
+        <select name="Fuente">
+          <option value="">Seleccionar</option>
+          <option>Instagram</option><option>Facebook</option><option>Google</option>
+          <option>Recomendación de un amigo</option><option>TikTok</option><option>Otro</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border:2px solid var(--accent)">
+    <div class="card-title" style="color:var(--primary)">Autorización y Envío</div>
+    <p style="font-size:.85rem;color:var(--text-mid);margin-bottom:16px;line-height:1.6">Al enviar este formulario confirmo que la información proporcionada es verdadera y precisa a mi mejor conocimiento. Entiendo que Clave Connect es un servicio de preparación de documentos y no un bufete de abogados.</p>
+    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.85rem;color:var(--text-mid)">
+      <input type="checkbox" id="auth-check" required style="margin-top:2px;accent-color:var(--accent);width:16px;height:16px;flex-shrink:0">
+      <span>Confirmo que la información es correcta y verídica.</span>
+    </label>
+  </div>
+</div>
+
+</form>
+
+<!-- SUCCESS -->
+<div id="success-screen">
+  <div class="success-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2d7a4f" stroke-width="2.5" width="28" height="28"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2>¡Formulario enviado!</h2>
+  <p>Recibimos tu información. Te contactaremos en las próximas <strong>24–48 horas</strong>.<br><br>Preguntas: <strong>claveconnectwc@gmail.com</strong> · <strong>(425) 835-2591</strong></p>
+</div>
+
+</main>
+</div><!-- /layout -->
+
+<!-- NAV BAR -->
+<div class="nav-bar" id="nav-bar">
+  <button class="btn-prev" id="btn-prev" onclick="prevStep()" style="visibility:hidden">← Anterior</button>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn-save" onclick="saveProgress()">Guardar progreso</button>
+    <span class="nav-progress" id="nav-progress">Paso 1 de 13</span>
+  </div>
+  <button class="btn-next" id="btn-next" onclick="nextStep()">Siguiente →</button>
+</div>
+
+<div class="save-toast" id="save-toast">Progreso guardado</div>
+
+<script>
+const TOTAL = 13;
+let current = 0;
+const SAVE_KEY = 'cc_intake_v2';
+
+// ── NAVIGATION ──
+function goTo(n) {
+  document.querySelector('.step-panel[data-panel="'+current+'"]').style.display = 'none';
+  document.querySelector('.step-item[data-step="'+current+'"]').classList.remove('active');
+  current = n;
+  document.querySelector('.step-panel[data-panel="'+current+'"]').style.display = 'block';
+  document.querySelector('.step-item[data-step="'+current+'"]').classList.add('active');
+  document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = current === TOTAL-1 ? 'Enviar formulario' : 'Siguiente →';
+  document.getElementById('nav-progress').textContent = 'Paso '+(current+1)+' de '+TOTAL;
+  document.getElementById('main-content').scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
+  saveProgress();
+}
+function nextStep() {
+  if (current === TOTAL-1) { submitForm(); return; }
+  goTo(current+1);
+}
+function prevStep() { if (current > 0) goTo(current-1); }
+
+// ── CONDITIONAL FIELDS ──
+document.getElementById('ben-paises-prev').addEventListener('change', function() {
+  document.getElementById('ben-paises-detalle-field').style.display = this.value === 'Sí' ? 'flex' : 'none';
+});
+document.getElementById('ben-mat-prev').addEventListener('change', function() {
+  document.getElementById('ben-mat-prev-detail').style.display = this.value === 'Sí' ? 'block' : 'none';
+});
+document.getElementById('ben-hijos').addEventListener('change', function() {
+  document.getElementById('ben-hijos-detail').style.display = this.value === 'Sí' ? 'block' : 'none';
+});
+document.getElementById('pet-mat-prev').addEventListener('change', function() {
+  document.getElementById('pet-mat-prev-detail').style.display = this.value === 'Sí' ? 'block' : 'none';
+});
+document.getElementById('pet-activos-sel').addEventListener('change', function() {
+  document.getElementById('pet-activos-detail').style.display = this.value.includes('Sí') ? 'block' : 'none';
+});
+document.getElementById('padre-vivo-sel').addEventListener('change', function() {
+  document.getElementById('padre-vivo-fields').style.display = this.value === 'Vive' ? 'block' : 'none';
+  document.getElementById('padre-fallecio-fields').style.display = this.value === 'Falleció' ? 'block' : 'none';
+});
+document.getElementById('madre-viva-sel').addEventListener('change', function() {
+  document.getElementById('madre-viva-fields').style.display = this.value === 'Vive' ? 'block' : 'none';
+  document.getElementById('madre-fallecio-fields').style.display = this.value === 'Falleció' ? 'block' : 'none';
+});
+document.querySelectorAll('input[name="Necesita_joint_sponsor"]').forEach(r => {
+  r.addEventListener('change', function() {
+    document.getElementById('js-section').style.display = this.value === 'Sí' ? 'block' : 'none';
+    document.getElementById('js-docs-section').style.display = this.value === 'Sí' ? 'block' : 'none';
+  });
+});
+document.querySelectorAll('input[name="Med_exam"]').forEach(r => {
+  r.addEventListener('change', function() {
+    document.getElementById('med-exam-date-field').style.display = (this.value !== 'No, aún no') ? 'block' : 'none';
+  });
+});
+
+// ── REPEAT BLOCKS ──
+let benAddrCount = 1, benEmpCount = 1, petAddrCount = 1;
+function addBenAddr() {
+  if (benAddrCount >= 6) return;
+  benAddrCount++;
+  const n = benAddrCount;
+  const html = `<div class="repeat-block" id="ben-addr-${n}">
+    <button type="button" class="btn-remove" onclick="this.parentElement.remove()">Quitar</button>
+    <div class="repeat-block-num">Dirección ${n}</div>
+    <div class="field-row"><div class="field"><label>Calle y número</label><input type="text" name="Ben_Dir${n}_calle"></div></div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Ciudad</label><input type="text" name="Ben_Dir${n}_ciudad"></div>
+      <div class="field"><label>Estado</label><input type="text" name="Ben_Dir${n}_estado"></div>
+      <div class="field"><label>ZIP</label><input type="text" name="Ben_Dir${n}_zip"></div>
+    </div>
+    <div class="field-row cols-3">
+      <div class="field"><label>País</label><input type="text" name="Ben_Dir${n}_pais"></div>
+      <div class="field"><label>Desde</label><input type="month" name="Ben_Dir${n}_desde"></div>
+      <div class="field"><label>Hasta</label><input type="month" name="Ben_Dir${n}_hasta"></div>
+    </div>
+  </div>`;
+  document.getElementById('ben-addr-list').insertAdjacentHTML('beforeend', html);
+}
+function addBenEmp() {
+  if (benEmpCount >= 6) return;
+  benEmpCount++;
+  const n = benEmpCount;
+  const html = `<div class="repeat-block" id="ben-emp-${n}">
+    <button type="button" class="btn-remove" onclick="this.parentElement.remove()">Quitar</button>
+    <div class="repeat-block-num">Empleo ${n}</div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Empleador / Estado</label><input type="text" name="Ben_Emp${n}_empleador"></div>
+      <div class="field"><label>Puesto</label><input type="text" name="Ben_Emp${n}_puesto"></div>
+    </div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Dirección</label><input type="text" name="Ben_Emp${n}_direccion"></div>
+      <div class="field"><label>Desde</label><input type="month" name="Ben_Emp${n}_desde"></div>
+      <div class="field"><label>Hasta</label><input type="month" name="Ben_Emp${n}_hasta"></div>
+    </div>
+  </div>`;
+  document.getElementById('ben-emp-list').insertAdjacentHTML('beforeend', html);
+}
+function addPetAddr() {
+  if (petAddrCount >= 6) return;
+  petAddrCount++;
+  const n = petAddrCount;
+  const html = `<div class="repeat-block">
+    <button type="button" class="btn-remove" onclick="this.parentElement.remove()">Quitar</button>
+    <div class="repeat-block-num">Dirección ${n}</div>
+    <div class="field-row"><div class="field"><label>Calle y número</label><input type="text" name="Pet_Dir${n}_calle"></div></div>
+    <div class="field-row cols-3">
+      <div class="field"><label>Ciudad</label><input type="text" name="Pet_Dir${n}_ciudad"></div>
+      <div class="field"><label>Estado</label><input type="text" name="Pet_Dir${n}_estado"></div>
+      <div class="field"><label>ZIP</label><input type="text" name="Pet_Dir${n}_zip"></div>
+    </div>
+    <div class="field-row cols-2">
+      <div class="field"><label>Desde</label><input type="month" name="Pet_Dir${n}_desde"></div>
+      <div class="field"><label>Hasta</label><input type="month" name="Pet_Dir${n}_hasta"></div>
+    </div>
+  </div>`;
+  document.getElementById('pet-addr-list').insertAdjacentHTML('beforeend', html);
+}
+
+// ── TAX YEAR LABELS ──
+(function(){
+  const yr = new Date().getFullYear();
+  const y1=yr-1, y2=yr-2, y3=yr-3;
+  ['pet','js'].forEach(p=>{
+    const e1=document.getElementById(p+'-y1-label');
+    const e2=document.getElementById(p+'-y2-label');
+    const e3=document.getElementById(p+'-y3-label');
+    if(e1)e1.textContent=y1+' (más reciente)';
+    if(e2)e2.textContent=y2;
+    if(e3)e3.textContent=y3;
+  });
+})();
+
+// ── SAVE / RESTORE ──
+function saveProgress() {
+  const form = document.getElementById('intake-form');
+  const inputs = form.querySelectorAll('input,select,textarea');
+  const saved = {_step: current};
+  inputs.forEach(el => {
+    if (!el.name) return;
+    if (el.type === 'checkbox') {
+      if (!saved[el.name]) saved[el.name] = [];
+      if (el.checked) saved[el.name].push(el.value);
+    } else if (el.type === 'radio') {
+      if (el.checked) saved[el.name] = el.value;
+    } else {
+      saved[el.name] = el.value;
+    }
+  });
+  localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
+  const t = document.getElementById('save-toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+function restoreProgress() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return;
+  let saved;
+  try { saved = JSON.parse(raw); } catch(e) { return; }
+  const form = document.getElementById('intake-form');
+  form.querySelectorAll('input,select,textarea').forEach(el => {
+    if (!el.name || !(el.name in saved)) return;
+    if (el.type === 'checkbox') {
+      el.checked = Array.isArray(saved[el.name]) && saved[el.name].includes(el.value);
+      el.dispatchEvent(new Event('change'));
+    } else if (el.type === 'radio') {
+      el.checked = (saved[el.name] === el.value);
+      if (el.checked) el.dispatchEvent(new Event('change'));
+    } else {
+      el.value = saved[el.name];
+      el.dispatchEvent(new Event('change'));
+    }
+  });
+  if (saved._step && saved._step > 0) goTo(saved._step);
+}
+setInterval(saveProgress, 60000);
+window.addEventListener('load', () => {
+  if (localStorage.getItem(SAVE_KEY)) {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'background:#1a3a28;color:#7ecfa0;text-align:center;padding:10px 16px;font-size:.82rem;font-weight:600;position:sticky;top:56px;z-index:99';
+    bar.innerHTML = 'Se encontró progreso guardado — hemos restaurado tus respuestas. <button onclick="localStorage.removeItem(\''+SAVE_KEY+'\');this.parentElement.remove()" style="margin-left:12px;background:transparent;border:1px solid #7ecfa0;color:#7ecfa0;border-radius:4px;padding:2px 10px;cursor:pointer;font-size:.78rem">Borrar y empezar de cero</button>';
+    document.querySelector('.topbar').after(bar);
+    restoreProgress();
+  }
+  // Set topbar name if petitioner name exists
+  const n = localStorage.getItem(SAVE_KEY);
+  if (n) {
+    try {
+      const d = JSON.parse(n);
+      if (d.Pet_nombre) document.getElementById('topbar-case').textContent = d.Pet_nombre + ' ' + (d.Pet_apellido1||'') + ' — Caso AOS';
+    } catch(e){}
+  }
+});
+
+// ── SUBMIT ──
+async function submitForm() {
+  const authCheck = document.getElementById('auth-check');
+  if (!authCheck.checked) { alert('Por favor confirma la autorización antes de enviar.'); return; }
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('btn-next').textContent = 'Enviando...';
+  const fd = new FormData(document.getElementById('intake-form'));
+  const data = {};
+  for (let [k,v] of fd.entries()) {
+    if (data[k]) { data[k] = data[k] + ', ' + v; } else { data[k] = v; }
+  }
+  const yr = new Date().getFullYear();
+  const payload = {
+    _subject: '📋 Nuevo Intake AOS — Clave Connect',
+    _template: 'table', _captcha: 'false',
+    '--- MATRIMONIO ---':'---',
+    'Fecha matrimonio': data.Fecha_matrimonio||'', 'Lugar matrimonio': data.Lugar_matrimonio||'',
+    'Tipo ceremonia': data.Tipo_ceremonia||'', 'Viven juntos': data.Viven_juntos||'',
+    'Dirección actual': data.Direccion_actual||'', 'Evidencia matrimonio': data['MarEv[]']||'',
+    '--- BENEFICIARIO ---':'---',
+    'Ben Nombre': ((data.Ben_nombre||'')+' '+(data.Ben_apellido1||'')+' '+(data.Ben_apellido2||'')).trim(),
+    'Ben Otros nombres': data.Ben_otros_nombres||'', 'Ben Fecha nac': data.Ben_fecha_nac||'',
+    'Ben Lugar nac': data.Ben_lugar_nac||'', 'Ben Nacionalidad': data.Ben_nacionalidad||'',
+    'Ben Países residencia prev': data.Ben_paises_detalle||'N/A',
+    'Ben Pasaporte #': data.Ben_pasaporte_num||'', 'Ben Pasaporte exp': data.Ben_pasaporte_exp||'',
+    'Ben SSN': data.Ben_ssn||'N/A', 'Ben A-Number': data.Ben_a_number||'',
+    'Ben Teléfono': data.Ben_telefono||'', 'Ben Email': data.Ben_email||'',
+    'Ben Estatura': data.Ben_estatura||'', 'Ben Peso': data.Ben_peso||'',
+    'Ben Ojos': data.Ben_ojos||'', 'Ben Cabello': data.Ben_cabello||'',
+    'Ben Matrimonios prev': data.Ben_matrimonios_prev||'', 'Ben Hijos': data.Ben_hijos||'',
+    '--- ENTRADA USA ---':'---',
+    'Ben Fecha entrada': data.Ben_fecha_entrada||'', 'Ben Puerto entrada': data.Ben_puerto_entrada||'',
+    'Ben Tipo visa': data.Ben_tipo_visa||'', 'Ben Vto visa': data.Ben_fecha_exp_visa||'',
+    'Ben I-94 #': data.Ben_i94||'', 'Ben I-94 exp': data.Ben_i94_exp||'',
+    'Ben Clase admisión': data.Ben_clase_admision||'', 'Ben # entradas': data.Hist_num_entradas||'',
+    'Ben Detalle entradas': data.Hist_entradas_detalle||'',
+    '--- SEGURIDAD ---':'---',
+    'Deportación': data.Seg_deportacion||'', 'Beneficios previos': data.Seg_beneficios_prev||'',
+    'Arrestos': data.Seg_arresto||'', 'Trabajo sin auth': data.Seg_trabajo_sin_auth||'',
+    'Beneficios públicos': data.Seg_beneficios_publicos||'', 'Detalle seguridad': data.Seg_detalle_general||'',
+    'Solicita EAD': data.EAD_solicitar||'', 'Examen médico': data.Med_exam||'',
+    '--- PETICIONARIO ---':'---',
+    'Pet Nombre': ((data.Pet_nombre||'')+' '+(data.Pet_apellido1||'')+' '+(data.Pet_apellido2||'')).trim(),
+    'Pet Fecha nac': data.Pet_fecha_nac||'', 'Pet Lugar nac': data.Pet_lugar_nac||'',
+    'Pet SSN': data.Pet_ssn||'', 'Pet Teléfono': data.Pet_telefono||'',
+    'Pet Email': data.Pet_email||'', 'Pet Doc ciudadanía': data.Pet_ciudadania_doc||'',
+    'Pet # doc': data.Pet_id_num||'', 'Pet Matrimonios prev': data.Pet_matrimonios_prev||'',
+    '--- FINANZAS I-864 ---':'---',
+    ['Pet ingreso '+(yr-1)]: data.Pet_income_y1||'', ['Pet filing '+(yr-1)]: data.Pet_filing_y1||'',
+    ['Pet ingreso '+(yr-2)]: data.Pet_income_y2||'', ['Pet filing '+(yr-2)]: data.Pet_filing_y2||'',
+    ['Pet ingreso '+(yr-3)]: data.Pet_income_y3||'', ['Pet filing '+(yr-3)]: data.Pet_filing_y3||'',
+    'Pet ingreso actual': data.Pet_ingreso_actual||'', 'Household size': data.Household_size||'',
+    'Pet activos ahorros': data.Pet_activo_ahorros||'', 'Pet activos propiedad': data.Pet_activo_propiedad||'',
+    '--- DOCUMENTOS ---':'---',
+    'Documentos disponibles': data['Doc[]']||'', 'Documentos pendientes': data.Doc_pendientes||'',
+    '--- ADICIONAL ---':'---',
+    'Contacto emergencia': data.EC_nombre||'', 'EC teléfono': data.EC_telefono||'',
+    'Notas': data.Adicional_notas||'', 'Preguntas': data.Adicional_preguntas||'',
+    'Cómo nos encontró': data.Fuente||''
+  };
+  if (data.Necesita_joint_sponsor === 'Sí') {
+    payload['--- JOINT SPONSOR ---'] = '---';
+    payload['JS Nombre'] = ((data.JS_nombre||'')+' '+(data.JS_apellido1||'')+' '+(data.JS_apellido2||'')).trim();
+    payload['JS SSN'] = data.JS_ssn||'';
+    payload['JS Teléfono'] = data.JS_telefono||'';
+    payload['JS Estatus'] = data.JS_estatus||'';
+    payload['JS Dirección'] = data.JS_direccion||'';
+    payload['JS Relación'] = data.JS_relacion||'';
+    payload['JS Ingreso actual'] = data.JS_ingreso_actual||'';
+    payload['JS Household size'] = data.JS_household_size||'';
+    payload[('JS ingreso '+(yr-1))] = data.JS_income_y1||'';
+    payload[('JS ingreso '+(yr-2))] = data.JS_income_y2||'';
+    payload[('JS ingreso '+(yr-3))] = data.JS_income_y3||'';
+  }
+  try {
+    await fetch('https://formsubmit.co/ajax/claveconnectwc@gmail.com', {
+      method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(payload)
+    });
+  } catch(e) {}
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('intake-form').style.display = 'none';
+  document.getElementById('nav-bar').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
